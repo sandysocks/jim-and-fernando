@@ -518,9 +518,11 @@ const Pets = (() => {
 /* ======================= SETTINGS: edit these ======================= */
 
 // Google Form + Sheet links. Leave CSV_URL blank to see made-up demo data.
-const CSV_URL = "";
-const FORM_POST_URL = "";
-const ENTRY = { who: "", date: "", habits: "" };
+// The sheet is shared as "anyone with the link can view", so its CSV export can be read directly
+// (it's also fresher than a "Publish to web" link, which can lag by about five minutes).
+const CSV_URL = "https://docs.google.com/spreadsheets/d/1GzKLPrWj8MhUxFIBxE3j8EDqO_F-v4h6AuGy5r5yLPg/export?format=csv&gid=1533497293";
+const FORM_POST_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeywsPz2VyjD8T2CeMrxvugF_F3_-eLNX55NuPJDuOBKB-cHQ/formResponse";
+const ENTRY = { who: "entry.1964647304", date: "entry.602429836", habits: "entry.1895740769" };
 
 // The two of you. Names must match the "Who" options in the Google Form exactly.
 // Habits and pet names here are only where you start: both can be changed in the app
@@ -1270,7 +1272,7 @@ async function refresh() {
     if (n < newestApplied) return;
     state.message = state.rows.length
       ? "Showing the last scores this device saw. Couldn’t reach Google Sheets just now."
-      : "Couldn’t load scores from Google Sheets. Check CSV_URL is the ‘Publish to web’ CSV link for the responses sheet.";
+      : "Couldn’t load scores from Google Sheets. Check the responses sheet is still shared as ‘Anyone with the link’ and CSV_URL points at it.";
   }
   state.loading = false;
   render();
