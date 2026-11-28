@@ -306,7 +306,7 @@ textarea.text { resize: vertical; min-height: 4.2em; line-height: 1.35; }
 /* ---------- Pet artwork: hand-built SVG, no images ---------- */
 const Pets = (() => {
   const INK = "#1E1712";
-  const DIK = { coat: "#A56E43", head: "#BA7B4B", leg: "#AD7246", hind: "#8A5734", cream: "#F2E2C4", ring: "#FBF4E6", earIn: "#F1D2BD", earLine: "#D9B19A", crest: "#7A4626", dark: "#2B2019", egg: "#E9D5B0", spot: "#9A683D" };
+  const ELE = { body: "#98A1A7", head: "#A4ADB3", dark: "#7A848B", ear: "#99A2A8", earIn: "#D3B0AD", tusk: "#F6EFDF", nail: "#ECE5D5", egg: "#C3C8CB", spot: "#8C959B" };
   const CAPY = { fur: "#9E6C44", head: "#A8764D", dark: "#6A4429", ear: "#5C3B25", earIn: "#3B2517", nose: "#5A3B27", nostril: "#2A1A10", egg: "#8C6240", spot: "#D3AD80" };
   const PINK = "#EE7A8B", BLUSH = "#F29C9C", TEAR = "#7FC1EE";
   // Overall size and head-to-body ratio for each stage (0 = egg)
@@ -353,9 +353,9 @@ const Pets = (() => {
 
   /* ---- props ---- */
   const HEART = "M0 4C-7-1-5-8 0-4C5-8 7-1 0 4Z";
-  const sprig = (x, y) => `<path d="M${x - 15} ${y + 8}Q${x - 2} ${y + 4} ${x + 14} ${y - 8}" fill="none" stroke="#7A5C32" stroke-width="2" stroke-linecap="round"/>` +
-    [[-10, 3, -50], [-6, 9, 20], [-1, 0, -60], [3, 6, 10], [8, -5, -55], [11, 1, 0]].map(([dx, dy, r]) =>
-      `<ellipse cx="${x + dx}" cy="${y + dy}" rx="5" ry="2.6" fill="#7DA247" transform="rotate(${r} ${x + dx} ${y + dy})"/>`).join("");
+  const bananas = (x, y) => `<g transform="translate(${x} ${y}) rotate(-12)">` +
+    [[-2, 3], [0, -0.5], [2, -4]].map(([dx, dy]) => `<path d="M${dx - 12} ${dy - 4}C${dx - 8} ${dy + 6} ${dx + 6} ${dy + 7} ${dx + 13} ${dy - 1}C${dx + 6} ${dy + 3} ${dx - 6} ${dy + 2} ${dx - 12} ${dy - 4}Z" fill="#F4C542" stroke="#D9A21C" stroke-width=".8"/>`).join("") +
+    `<path d="M-14 -5l-3 -4" stroke="#7A5C32" stroke-width="2.4" stroke-linecap="round"/></g>`;
   const melon = (x, y) => `<path d="M${x - 15} ${y - 6}A15 15 0 0 0 ${x + 15} ${y - 6}Z" fill="#3E8E41"/><path d="M${x - 12.5} ${y - 6}A12.5 12.5 0 0 0 ${x + 12.5} ${y - 6}Z" fill="#E9F2D8"/>` +
     `<path d="M${x - 11} ${y - 6}A11 11 0 0 0 ${x + 11} ${y - 6}Z" fill="#EF5B5B"/>` +
     [[-5, -2], [0, 0], [5, -2], [-2.5, 2.5], [2.5, 2.5]].map(([dx, dy]) => `<ellipse cx="${x + dx}" cy="${y + dy}" rx="1" ry="1.6" fill="${INK}"/>`).join("");
@@ -363,35 +363,35 @@ const Pets = (() => {
   /* ---- where the head ends up, so bubbles and hearts follow it ---- */
   function headAt(species, stage) {
     const { s, h } = STAGE[stage];
-    const [px, py, nx, ny, hx, hy] = species === "dikdik" ? [120, 181, 120, 124, 120, 98] : [120, 172, 120, 142, 120, 108];
+    const [px, py, nx, ny, hx, hy] = species === "elephant" ? [120, 181, 120, 132, 120, 104] : [120, 172, 120, 142, 120, 108];
     const x = nx + (hx - nx) * h, y = ny + (hy - ny) * h;
     return [px + (x - px) * s, py + (y - py) * s, s * h];
   }
 
   function overlays(species, stage, mood) {
-    const [x, y, k] = headAt(species, stage), dik = species === "dikdik";
+    const [x, y, k] = headAt(species, stage), ele = species === "elephant";
     const at = (dx, dy) => [x + dx * k, y + dy * k];
     if (mood === "thriving") {
-      const spots = dik ? [[-42, -52, 0], [40, -56, .8], [2, -70, 1.6]] : [[-42, -30, 0], [44, -34, .8], [-24, -56, 1.6]];
-      return (dik ? "" : steam()) + spots.map(([dx, dy, d]) => { const [hx, hy] = at(dx, dy);
+      const spots = ele ? [[-34, -50, 0], [30, -56, .8], [-2, -66, 1.6]] : [[-42, -30, 0], [44, -34, .8], [-24, -56, 1.6]];
+      return (ele ? "" : steam()) + spots.map(([dx, dy, d]) => { const [hx, hy] = at(dx, dy);
         return `<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)}) scale(1.2)"><path d="${HEART}" fill="${PINK}" opacity="${still() ? 0.9 : 0}">${still() ? "" : rise(2.4, d, 16)}</path></g>`; }).join("");
     }
     if (mood === "droopy") {
-      const [zx, zy] = at(dik ? 30 : 34, dik ? -46 : -36);
+      const [zx, zy] = at(ele ? 32 : 34, ele ? -42 : -36);
       return [[0, 0, 10, 0], [7, -9, 13, 1], [15, -20, 16, 2]].map(([dx, dy, size, d]) =>
         `<text x="${(zx + dx).toFixed(1)}" y="${(zy + dy).toFixed(1)}" font-size="${size}" font-weight="700" fill="#8EA1B0" opacity="${still() ? 0.9 : 0}" style="font-family:inherit">z${still() ? "" : rise(3, d, 10)}</text>`).join("");
     }
     if (mood === "hungry") {
-      const [c1x, c1y] = at(dik ? 26 : 36, dik ? -48 : -34), [c2x, c2y] = at(dik ? 38 : 48, dik ? -60 : -46);
+      const [c1x, c1y] = at(ele ? 26 : 36, ele ? -42 : -34), [c2x, c2y] = at(ele ? 38 : 48, ele ? -54 : -46);
       const bx = Math.min(c2x + 34, 206), by = Math.max(c2y - 24, 32);
-      const icon = dik ? sprig(bx, by) : melon(bx, by + 4);
+      const icon = ele ? bananas(bx, by + 2) : melon(bx, by + 4);
       const float = still() ? "" : bob(2, 2.6);
       return `<g><g>${float}<circle cx="${c1x}" cy="${c1y}" r="3" fill="#fff" stroke="#C9D2D6" stroke-width="1.5"/><circle cx="${c2x}" cy="${c2y}" r="4.6" fill="#fff" stroke="#C9D2D6" stroke-width="1.5"/><ellipse cx="${bx}" cy="${by}" rx="28" ry="19" fill="#fff" stroke="#C9D2D6" stroke-width="1.5"/>${icon}</g></g>`;
     }
     return "";
   }
 
-  /* ---- scenery: bushland for the dik-dik, a warm river for the capybara ---- */
+  /* ---- scenery: savanna bushland for the elephant, a warm river for the capybara ---- */
   function bushland() {
     const tuft = (x, y) => `<path d="M${x} ${y}l-3.5-8M${x} ${y}l.5-10M${x} ${y}l4.5-7.5" class="grass" stroke-width="2" stroke-linecap="round" fill="none"/>`;
     const shrub = (x, y, r) => `<g class="bush"><circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${x + r * 0.95}" cy="${y + r * 0.3}" r="${r * 0.8}"/><circle cx="${x - r * 0.95}" cy="${y + r * 0.35}" r="${r * 0.75}"/></g>`;
@@ -420,14 +420,14 @@ const Pets = (() => {
 
   /* ---- the egg ---- */
   function egg(species, p) {
-    const dry = species === "dikdik";
-    const base = dry ? DIK.egg : CAPY.egg, ground = dry ? 172 : 160;
+    const dry = species === "elephant";
+    const base = dry ? ELE.egg : CAPY.egg, ground = dry ? 172 : 160;
     const y = v => v - 172 + ground;
     const shape = `M120 ${y(98)}C143 ${y(98)} 152 ${y(134)} 150 ${y(148)}C148 ${y(164)} 135 ${y(174)} 120 ${y(174)}C105 ${y(174)} 92 ${y(164)} 90 ${y(148)}C88 ${y(134)} 97 ${y(98)} 120 ${y(98)}Z`;
     const spots = dry
       ? [[107, 122, 3.4, 2.4, -25], [129, 114, 2.6, 1.9, 15], [137, 138, 3.6, 2.6, 0], [111, 150, 2.9, 2.1, 20], [127, 161, 3.2, 2.2, 0], [99, 136, 2.3, 1.8, 0], [121, 134, 2.1, 1.6, 0], [143, 155, 2, 1.5, 0]]
       : [[108, 124, 3, 3, 0], [128, 116, 2.4, 2.4, 0], [136, 140, 3.2, 3.2, 0], [112, 150, 2.6, 2.6, 0], [126, 160, 3, 3, 0], [100, 138, 2, 2, 0], [120, 136, 2, 2, 0]];
-    const fill = dry ? DIK.spot : CAPY.spot;
+    const fill = dry ? ELE.spot : CAPY.spot;
     const id = "egg" + Math.random().toString(36).slice(2, 7);
     const crack1 = p > 0.3 ? `<path d="M103 ${y(114)}l7 6-4 6 8 5" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>` : "";
     const crack2 = p > 0.65 ? `<path d="M140 ${y(128)}l-7 5 6 5-7 7" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>` : "";
@@ -439,42 +439,47 @@ const Pets = (() => {
       <ellipse cx="108" cy="${y(118)}" rx="6" ry="10" fill="#fff" opacity=".28" transform="rotate(20 108 ${y(118)})"/></g>${crack1}${crack2}</g>${dry ? "" : nest}`;
   }
 
-  /* ---- Kirk's dik-dik, standing: big eyes, bigger ears, a tuft and a twitchy nose ---- */
-  const DIK_HEAD = "M120 72C140 72 147 84 145 97C143 109 133 115 129.5 126C127.5 134 125 141 120 141C115 141 112.5 134 110.5 126C107 115 97 109 95 97C93 84 100 72 120 72Z";
-  function dikdik(stage, mood) {
+  /* ---- African bush elephant, standing: flappy ears, a busy trunk, tusks once it's grown ---- */
+  const EAR = "M0 -16C-16 -30 -42 -26 -47 -6C-52 14 -40 36 -21 38C-11 39 -4 31 0 22Z";
+  const EAR_IN = "M-5 -10C-17 -21 -35 -18 -39 -4C-43 11 -34 27 -21 29C-14 30 -9 25 -6 18Z";
+  const TRUNK = {
+    thriving: "M120 117C121 134 141 142 154 131C162 124 164 114 160 106",
+    happy: "M120 117C120 136 123 147 133 147C139 147 142 143 141 139",
+    hungry: "M120 117C120 133 118 146 112 153",
+    sad: "M120 117C120 135 120 149 120 159",
+    droopy: "M120 117C120 141 115 160 125 169",
+  };
+  function elephant(stage, mood) {
     const { s, h } = STAGE[stage];
-    const earA = { thriving: 40, happy: 48, hungry: 58, sad: 86, droopy: 116 }[mood];
-    const drop = { sad: 3, droopy: 7 }[mood] || 0, tilt = mood === "droopy" ? -7 : 0;
-    const jump = { thriving: [9, 0.62], happy: [2.5, 1.6] }[mood] || [0, 1];
-    const flick = { thriving: [-7, 7, 0.45], happy: [-4, 5, 1.1], hungry: [-2, 3, 2.2] }[mood];
-    const ear = (x, side) => `<g transform="translate(${x} 88) rotate(${earA * side})"><g>${flick && side > 0 ? spin(flick[0], flick[1], flick[2], 0, 0) : ""}
-      <ellipse cx="0" cy="-17" rx="10.5" ry="18.5" fill="${DIK.head}"/><ellipse cx="0" cy="-16" rx="6.5" ry="13.5" fill="${DIK.earIn}"/>
-      <path d="M-2.5 -25q2.5 4 0 9M2.5 -22q-2.5 4 0 8" fill="none" stroke="${DIK.earLine}" stroke-width="1.2" stroke-linecap="round"/></g></g>`;
-    const hind = `<g fill="${DIK.hind}"><rect x="100" y="148" width="7" height="31" rx="3.5"/><rect x="133" y="148" width="7" height="31" rx="3.5"/></g>
-      <g fill="${DIK.dark}"><ellipse cx="103.5" cy="179.5" rx="4.4" ry="2.4"/><ellipse cx="136.5" cy="179.5" rx="4.4" ry="2.4"/></g>`;
-    const body = `<ellipse cx="120" cy="145" rx="25" ry="20" fill="${DIK.coat}"/><ellipse cx="120" cy="153" rx="12" ry="12" fill="${DIK.cream}"/>`;
-    const front = `<g fill="${DIK.leg}"><rect x="108" y="151" width="7" height="29" rx="3.5"/><rect x="125" y="151" width="7" height="29" rx="3.5"/></g>
-      <g fill="${DIK.hind}" opacity=".6"><ellipse cx="111.5" cy="166" rx="3.7" ry="2.2"/><ellipse cx="128.5" cy="166" rx="3.7" ry="2.2"/></g>
-      <g fill="${DIK.dark}"><ellipse cx="111.5" cy="180" rx="4.4" ry="2.5"/><ellipse cx="128.5" cy="180" rx="4.4" ry="2.5"/></g>`;
-    const neck = `<rect x="111" y="106" width="18" height="38" rx="9" fill="${DIK.coat}"/>`;
-    const scarf = stage === 4 ? `<path d="M105 134H135L120 152Z" fill="#C8463D"/><g fill="#F6E7D0"><circle cx="112.5" cy="138" r="1.5"/><circle cx="127.5" cy="138" r="1.5"/><circle cx="120" cy="145" r="1.5"/></g>` : "";
-    const E = [[108, 96], [132, 96]];
-    const face = `<circle cx="108" cy="96" r="8.5" fill="${DIK.ring}"/><circle cx="132" cy="96" r="8.5" fill="${DIK.ring}"/>
-      <path d="M113 102.5q2.2 4 4.4 8M127 102.5q-2.2 4 -4.4 8" fill="none" stroke="${DIK.dark}" stroke-width="2.6" stroke-linecap="round"/>
-      ${eyes(mood, E, 5)}${mood === "sad" ? brows(E) + tear(105, 104) : ""}${mood === "thriving" || mood === "happy" ? blush([[99, 112], [141, 112]]) : ""}
-      <g transform="translate(120 137.5) scale(.55) translate(-120 -137.5)">${mouth(mood, 120, 137.5)}</g>`;
-    const horns = stage >= 3 ? `<path d="M113 80L106.5 53.5L117.5 78ZM127 80L133.5 53.5L122.5 78Z" fill="${DIK.dark}"/>` : "";
-    const crest = `<path d="M107 83C105 75 108 67 112.5 63.5C112.5 69.5 115 71 117 69C117.5 62.5 120 58.5 123.5 56.5C123 63 125 66.5 128 66.5C129.5 63.5 132 62.5 134.5 62.5C133 70 135.5 77 133 83Z" fill="${DIK.crest}"/>`;
-    const hat = stage === 1 ? `<path d="M103 82C103 62 137 62 137 82L132 77.5 127 82.5 122 77.5 117 82.5 112 77.5 107 82.5Z" fill="${DIK.egg}" stroke="#CDB58C" stroke-width="1"/><ellipse cx="113" cy="72" rx="2.8" ry="2" fill="${DIK.spot}"/><ellipse cx="127" cy="69" rx="2.4" ry="1.8" fill="${DIK.spot}"/>` : "";
-    const head = `<g transform="translate(0 ${drop}) rotate(${tilt} 120 124)"><g transform="translate(120 124) scale(${h}) translate(-120 -124)">
-      ${ear(101, -1)}${ear(139, 1)}
-      <path d="${DIK_HEAD}" fill="${DIK.head}"/>
-      ${horns}${stage === 1 ? "" : crest}
-      <ellipse cx="120" cy="131.5" rx="6" ry="4.2" fill="${DIK.dark}"/><ellipse cx="118.4" cy="130.3" rx="1.8" ry="1" fill="#fff" opacity=".6"/>
-      ${face}${hat}</g></g>`;
+    const earA = { thriving: 8, happy: 4, hungry: 0, sad: -12, droopy: -20 }[mood];
+    const flap = { thriving: 0.8, happy: 1.6, hungry: 2.8 }[mood];
+    const drop = { sad: 3, droopy: 7 }[mood] || 0, tilt = mood === "droopy" ? -6 : 0;
+    const jump = { thriving: [6, 0.8], happy: [2, 1.8] }[mood] || [0, 1];
+    const ear = side => `<g transform="translate(${120 + side * 22} 100) scale(${-side} 1) rotate(${earA})"><g>${flap ? spin(-6, 6, flap, 0, 0) : ""}
+      <path d="${EAR}" fill="${ELE.ear}"/><path d="${EAR_IN}" fill="${ELE.earIn}"/></g></g>`;
+    const legs = `<g fill="${ELE.dark}"><rect x="84" y="150" width="15" height="29" rx="6"/><rect x="141" y="150" width="15" height="29" rx="6"/></g>
+      <ellipse cx="120" cy="143" rx="42" ry="30" fill="${ELE.body}"/>
+      <g fill="${ELE.body}"><rect x="100" y="146" width="16" height="34" rx="6.5"/><rect x="124" y="146" width="16" height="34" rx="6.5"/></g>
+      <g fill="${ELE.nail}">${[103.5, 108, 112.5, 127.5, 132, 136.5].map(x => `<ellipse cx="${x}" cy="178.6" rx="2" ry="1.4"/>`).join("")}</g>`;
+    const E = [[106, 99], [134, 99]];
+    const face = `${eyes(mood, E, 3.9)}${mood === "sad" ? brows(E) + tear(103, 105) : ""}${mood === "thriving" || mood === "happy" ? blush([[97, 113], [143, 113]]) : ""}
+      <g transform="translate(120 127) scale(1.3) translate(-120 -127)">${mouth(mood, 120, 127)}</g>`;
+    const tusks = stage >= 3 ? `<path d="M111.5 121C108.5 128 108 134 103.5 138.5C109 137.5 113 132.5 115.5 125ZM128.5 121C131.5 128 132 134 136.5 138.5C131 137.5 127 132.5 124.5 125Z" fill="${ELE.tusk}"/>` : "";
+    const fuzz = stage === 2 ? `<path d="M113 77q-1-6 2-9M120 76q0-7 3-10M127 77q1-6 4-8" fill="none" stroke="${ELE.dark}" stroke-width="1.4" stroke-linecap="round"/>` : "";
+    const hat = stage === 1 ? `<path d="M103 84C103 64 137 64 137 84L132 79.5 127 84.5 122 79.5 117 84.5 112 79.5 107 84.5Z" fill="${ELE.egg}" stroke="#9AA2A7" stroke-width="1"/><ellipse cx="113" cy="74" rx="2.8" ry="2" fill="${ELE.spot}"/><ellipse cx="127" cy="71" rx="2.4" ry="1.8" fill="${ELE.spot}"/>` : "";
+    const flower = (x, y, c) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-3.2" rx="2.4" ry="3.2" fill="${c}" transform="rotate(${a})"/>`).join("")}<circle r="1.9" fill="#F4C542"/></g>`;
+    const crown = stage === 4 ? flower(105, 81, "#F28CB1") + flower(120, 77, "#FFF6E8") + flower(135, 81, "#F28CB1") : "";
+    const spray = mood === "thriving" ? [[163, 99, 0], [170, 95, .3], [158, 93, .6], [166, 89, .9]].map(([x, y, d]) =>
+      `<circle cx="${x}" cy="${y}" r="2.2" fill="#8FD0EA" opacity="${still() ? 0.9 : 0}">${still() ? "" : rise(1.2, d, 10)}</circle>`).join("") : "";
+    const head = `<g transform="translate(0 ${drop}) rotate(${tilt} 120 132)"><g transform="translate(120 132) scale(${h}) translate(-120 -132)">
+      ${ear(-1)}${ear(1)}
+      <ellipse cx="120" cy="104" rx="30" ry="28" fill="${ELE.head}"/>${fuzz}${face}${tusks}
+      <path d="${TRUNK[mood]}" fill="none" stroke="${ELE.head}" stroke-width="13" stroke-linecap="round"/>
+      <path d="${TRUNK[mood]}" fill="none" stroke="${ELE.dark}" stroke-width="11" stroke-dasharray="1 6" opacity=".3"/>
+      ${spray}${hat}${crown}</g></g>`;
     return `<g transform="translate(120 181) scale(${s}) translate(-120 -181)">
-      <ellipse cx="120" cy="181" rx="32" ry="5" fill="#000" opacity=".14"/>
-      <g>${bob(jump[0], jump[1])}${hind}${body}${front}${neck}${scarf}${head}</g></g>`;
+      <ellipse cx="120" cy="181" rx="48" ry="6" fill="#000" opacity=".14"/>
+      <g>${bob(jump[0], jump[1])}${legs}${head}</g></g>`;
   }
 
   /* ---- Capybara, sitting in the water. Oranges and birds have been known to land on it. ---- */
@@ -504,11 +509,11 @@ const Pets = (() => {
   }
 
   function draw(species, stage, mood, opts = {}) {
-    const dik = species === "dikdik";
-    const art = stage === 0 ? egg(species, opts.progress || 0) : dik ? dikdik(stage, mood) : capybara(stage, mood);
+    const ele = species === "elephant";
+    const art = stage === 0 ? egg(species, opts.progress || 0) : ele ? elephant(stage, mood) : capybara(stage, mood);
     const extra = stage === 0 ? "" : overlays(species, stage, mood);
     const cls = stage === 0 ? "egg" : mood;
-    return `<svg class="pet-svg mood-${cls}" viewBox="0 10 240 190" role="img" aria-label="${opts.label || ""}">${dik ? bushland() : river()}${art}${dik ? "" : waterFront()}${extra}</svg>`;
+    return `<svg class="pet-svg mood-${cls}" viewBox="0 10 240 190" role="img" aria-label="${opts.label || ""}">${ele ? bushland() : river()}${art}${ele ? "" : waterFront()}${extra}</svg>`;
   }
   return { draw };
 })();
@@ -529,7 +534,7 @@ const ENTRY = { who: "entry.1964647304", date: "entry.602429836", habits: "entry
 // (Log tab, "Edit … habits and pet"), and those changes reach both phones through the sheet.
 // Renaming a habit here? Put its old name in `was` so days logged under the old name still count towards it.
 const PEOPLE = [
-  { name: "Jim", pet: "dikdik", petName: "Kidogo", habits: [
+  { name: "Jim", pet: "elephant", petName: "Kidogo", habits: [
     { name: "Meditate", pts: 4 },
     { name: "Bed by 11", pts: 2 },
     { name: "Journal", pts: 2 },
@@ -569,7 +574,7 @@ const SHOP = [
 /* ==================================================================== */
 
 const SPECIES = {
-  dikdik: { latin: "Madoqua kirkii", stages: ["Egg", "Fawn", "Nibbler", "Sprinter", "Thicket legend"], ate: "nibbled through" },
+  elephant: { latin: "Loxodonta africana", stages: ["Egg", "Calf", "Splasher", "Trumpeter", "Herd legend"], ate: "hoovered up" },
   capybara: { latin: "Hydrochoerus hydrochaeris", stages: ["Egg", "Pup", "Wader", "Lounger", "Hot-spring boss"], ate: "munched through" },
 };
 const MOODS = [
@@ -580,12 +585,12 @@ const MOODS = [
   { key: "droopy", min: -1, label: "Droopy" },
 ];
 const NOTES = {
-  dikdik: {
-    thriving: n => `${n}’s zig-zagging round the thicket.`,
-    happy: n => `${n}’s nose is twitching with delight.`,
-    hungry: n => `${n}’s daydreaming about fresh acacia leaves.`,
-    sad: n => `${n}’s hiding in the bushes. A habit or two would help.`,
-    droopy: n => `${n}’s curled up under a shrub. Log something to perk things up.`,
+  elephant: {
+    thriving: n => `${n}’s trumpeting and spraying water everywhere.`,
+    happy: n => `${n}’s flapping its ears in the sunshine.`,
+    hungry: n => `${n}’s daydreaming about a big bunch of bananas.`,
+    sad: n => `${n}’s trunk is drooping. A habit or two would help.`,
+    droopy: n => `${n}’s having a long lie-down in the shade. Log something to perk things up.`,
   },
   capybara: {
     thriving: n => `${n}’s soaking in a hot spring with an orange on top.`,
